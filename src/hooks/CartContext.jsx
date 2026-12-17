@@ -40,7 +40,7 @@ function CartContext({ children }) {
     setcart((prev) => prev.filter((item) => item._id !== id));
   };
 
-    const updateQuantity = (id, newQty) => {
+  const updateQuantity = (id, newQty) => {
     setcart((prev) =>
       prev.map((p) =>
         p._id === id
@@ -50,8 +50,12 @@ function CartContext({ children }) {
     );
   };
 
+  const clearCart = () => {
+    setcart([]);
+  };
+
   return (
-    <CartContexter.Provider value={{ cart, addtoCart, removecart,updateQuantity }}>
+    <CartContexter.Provider value={{ cart, addtoCart, removecart, updateQuantity, clearCart }}>
       {children}
     </CartContexter.Provider>
   );

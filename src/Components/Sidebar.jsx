@@ -23,6 +23,11 @@ const menuItem = [
     icon: PiFlagBannerBold,
     path: "/dashboard/banner",
   },
+  {
+    title: "Payment",
+    icon: MdPayment,
+    path: "/dashboard/payment",
+  },
 
 ];
 

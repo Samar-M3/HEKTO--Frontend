@@ -1,13 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
+import { Link } from "react-router";
 import { usecart } from "../hooks/CartContext";
-import BreadCrumb from "../hooks/BreadCrumb";
 import { toast } from "react-toastify";
-  import { loadStripe } from "@stripe/stripe-js";
 import SmartImage from "../Components/SmartImage";
-import BaseUrl from "../constant";
+import { startStripeCheckout } from "../utility/stripeCheckout";
 
 function Cartt() {
   const { cart, removecart, updateQuantity } = usecart();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   if (cart.length === 0) {
     return (
@@ -17,40 +17,23 @@ function Cartt() {
     );
   }
 
-
-
-const stripePromise = loadStripe("pk_test_51SvBGALxl7yKMmldvUawcaVJU0UWUZd9e89Fh38GhaaB9UFlompBu25LX5rydAYkWE7n6OZZWxXhJ0l3u64wcp2y00hn4KJUjJ");
-
-const handleCheckout = async () => {
-  const stripe = await stripePromise;
-
-  const response = await fetch(`${BaseUrl}api/v1/payment`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      cartItems: cart, 
-    }),
-  });
-
-  const data = await response.json();
-
-  window.location.href = data.url;
-
-
-};
-
-
+  const handleCheckout = async () => {
+    setIsCheckingOut(true);
+    try {
+      await startStripeCheckout(cart);
+    } catch (err) {
+      toast.error(err.message || "Unable to start Stripe checkout.");
+      setIsCheckingOut(false);
+    }
+  };
 
   const subtotal = cart.reduce((acc, item) => {
-    const price = Number(item.price); 
+    const price = Number(item.price);
     return acc + price * item.quantity;
   }, 0);
 
   return (
     <div className="max-w-6xl mx-auto p-6">
-     
       <h1 className="text-3xl font-bold mb-6">Shopping Cart</h1>
 
       <div className="grid grid-cols-6 font-semibold border-b pb-3">
@@ -100,7 +83,9 @@ const handleCheckout = async () => {
                 +
               </button>
             </div>
-            <p className="text-center font-semibold">Rs. {Number(total).toFixed(2)}  </p>
+            <p className="text-center font-semibold">
+              Rs. {Number(total).toFixed(2)}
+            </p>
             <button
               onClick={() => removecart(el._id)}
               className="text-red-500 font-semibold"
@@ -117,8 +102,20 @@ const handleCheckout = async () => {
             <span>Total</span>
             <span>Rs. {Number(subtotal).toFixed(2)}</span>
           </div>
-          <div className="ml-69 mt-3">
-            <button onClick={handleCheckout} className="font-bold text-lg py-2 px-4 rounded-2xl hover:bg-gray-300 cursor-pointer">Buy</button>
+          <div className="flex justify-end gap-3 mt-4">
+            <Link
+              to="/payment"
+              className="font-semibold text-sm py-2 px-4 rounded-2xl border border-gray-300 hover:bg-gray-200 flex items-center"
+            >
+              Payment Page
+            </Link>
+            <button
+              onClick={handleCheckout}
+              disabled={isCheckingOut}
+              className="font-bold text-lg py-2 px-4 rounded-2xl bg-purple-700 text-white hover:bg-purple-800 disabled:opacity-60 cursor-pointer"
+            >
+              {isCheckingOut ? "Processing..." : "Buy"}
+            </button>
           </div>
         </div>
       </div>
